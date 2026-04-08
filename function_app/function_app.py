@@ -1,6 +1,4 @@
-import json
 import logging
-import os
 
 import azure.functions as func
 from azure.identity import DefaultAzureCredential
@@ -32,6 +30,11 @@ def tag_created_by(event: func.EventGridEvent):
 
     if event_type != "Microsoft.Resources.ResourceWriteSuccess":
         logging.info("Ignoring event type: %s", event_type)
+        return
+
+    operation = data.get("operationName", "")
+    if operation.lower() == "microsoft.resources/tags/write":
+        logging.info("Ignoring tag-write event to prevent loop")
         return
 
     resource_id = subject
@@ -84,10 +87,10 @@ def _apply_tag(resource_id: str, caller: str):
 
     client = ResourceManagementClient(credential, subscription_id)
 
-    # Get current tags
+    # Read existing tags via the Tags API (works with Tag Contributor role)
     try:
-        resource = client.resources.get_by_id(resource_id, api_version="2024-03-01")
-        existing_tags = resource.tags or {}
+        tag_resource = client.tags.get_at_scope(scope=resource_id)
+        existing_tags = (tag_resource.properties.tags or {}) if tag_resource.properties else {}
     except Exception:
         existing_tags = {}
 
@@ -95,8 +98,6 @@ def _apply_tag(resource_id: str, caller: str):
     if TAG_NAME in existing_tags:
         logging.info("Tag '%s' already exists on %s, skipping", TAG_NAME, resource_id)
         return
-
-    existing_tags[TAG_NAME] = caller
 
     # Use the Tags API for a non-destructive merge
     from azure.mgmt.resource.resources.models import TagsPatchResource, Tags

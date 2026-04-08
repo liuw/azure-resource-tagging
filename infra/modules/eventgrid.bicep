@@ -18,6 +18,15 @@ resource eventGridSubscription 'Microsoft.EventGrid/eventSubscriptions@2024-06-0
       includedEventTypes: [
         'Microsoft.Resources.ResourceWriteSuccess'
       ]
+      advancedFilters: [
+        {
+          operatorType: 'StringNotIn'
+          key: 'data.operationName'
+          values: [
+            'Microsoft.Resources/tags/write'
+          ]
+        }
+      ]
     }
     eventDeliverySchema: 'EventGridSchema'
   }
