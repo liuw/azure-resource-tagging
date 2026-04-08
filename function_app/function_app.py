@@ -105,7 +105,7 @@ def _apply_tag(resource_id: str, caller: str):
         operation="Merge",
         properties=Tags(tags={TAG_NAME: caller}),
     )
-    client.tags.update_at_scope(scope=resource_id, parameters=tags_patch)
+    client.tags.begin_update_at_scope(scope=resource_id, parameters=tags_patch).result()
 
 
 def _extract_subscription_id(resource_id: str) -> str:

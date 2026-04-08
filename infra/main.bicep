@@ -30,13 +30,10 @@ module eventGridSubscription 'modules/eventgrid.bicep' = {
   }
 }
 
-// Assign Tag Contributor to the Function App's managed identity at subscription scope
-resource tagContributorAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(subscription().id, functionInfra.outputs.functionAppPrincipalId, 'Tag Contributor')
-  properties: {
+module roleAssignment 'modules/roleassignment.bicep' = {
+  name: 'role-assignment'
+  params: {
     principalId: functionInfra.outputs.functionAppPrincipalId
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4a9ae827-6dc8-4573-8ac7-8239d42aa03f') // Tag Contributor
-    principalType: 'ServicePrincipal'
   }
 }
 
