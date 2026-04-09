@@ -168,6 +168,6 @@ func start
 
 ## Notes
 
-- The function's managed identity is assigned **Tag Contributor** at the subscription scope, which is the minimum role needed to manage tags.
+- The function's managed identity is assigned **Tag Contributor** and **Reader** at the subscription scope. Reader is required so Azure Policy can evaluate resources during tag writes.
 - If the `CreatedBy` tag already exists on a resource, it will **not** be overwritten.
 - For service principals, the `appid` claim is used as a fallback when UPN is unavailable.
